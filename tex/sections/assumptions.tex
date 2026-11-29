@@ -1,0 +1,54 @@
+% =====================================================================
+%  sections/assumptions.tex — Model assumptions with justifications
+% =====================================================================
+\section{Assumptions and Justifications}
+
+\begin{assumption}
+The recorded call samples are representative of the population of
+sea-surface calls at the study site.\par
+\emph{Justification:} the calls in Data01 were collected at sea
+under the field protocol of the original experiments~\cite{data2026},
+covering all three call types; the held-out evaluation, the
+nonparametric tests and the bootstrap confidence intervals all
+operate on the same distribution, and the reported uncertainty
+quantifies the residual sampling error rather than assuming it away.
+\end{assumption}
+
+\begin{assumption}
+Recognition of a propagated call depends only on the similarity
+between the propagated signal and the original call, i.e.\ on the
+fidelity measure, not on the receiver's internal state.\par
+\emph{Justification:} this is the operational definition of
+recognition given by Problem~2 itself; modelling recognition as a
+monotone function of fidelity isolates the physical channel from
+receiver-side confounds, and the tiered thresholds translate fidelity
+into graded recognition states exactly as the problem requires.
+\end{assumption}
+
+\begin{assumption}
+Playback stimuli delivered at the same distance produce comparable
+received levels across trials.\par
+\emph{Justification:} playbacks followed a fixed stimulus protocol
+from a moving boat at controlled source level~\cite{data2026};
+residual variation in received level is absorbed by the distance
+term of the response models and by the confidence intervals reported
+with every rate and odds ratio.
+\end{assumption}
+
+\begin{assumption}
+Individual responses within one trial are independent given the
+covariates (Context, CallType, Distance, Npenguins).\par
+\emph{Justification:} each trial exposes a different group in a
+different location; the group-level covariates capture the main
+shared drivers, and the agreement between the chi-square and
+permutation tests on the combination distribution indicates no
+strong within-trial coupling artifact.
+\end{assumption}
+
+\begin{assumption}
+``No response'' does not imply ``not heard''.\par
+\emph{Justification:} stated explicitly by Problem~3; we therefore
+model the response process rather than perception, and treat
+no-response outcomes as data (censored latency) rather than as
+evidence of inaudibility.
+\end{assumption}

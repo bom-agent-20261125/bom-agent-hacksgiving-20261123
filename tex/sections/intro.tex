@@ -1,0 +1,50 @@
+% =====================================================================
+%  sections/intro.tex — Introduction
+%  Background (real, cited), motivation, approach, roadmap.
+% =====================================================================
+\section{Introduction}
+
+The African penguin (\emph{Spheniscus demersus}) is a flightless
+seabird endemic to the coasts of southern Africa, currently listed as
+Critically Endangered on the IUCN Red List~\cite{iucn2026}. Its wild
+population is reported to be declining at an average annual rate of
+about 8\%, with published projections warning of possible extinction
+by 2035~\cite{data2026}. The species breeds, molts and rests on land,
+but forages in nearby coastal waters, where individuals in a foraging
+group rapidly change their relative positions; waves, glare and poor
+visibility make visual signals unreliable in that environment, so the
+loud, donkey-like contact calls are the most plausible channel for
+staying in contact, recognising companions and reassembling foraging
+groups at sea~\cite{favaro2014,favaro2015}.
+
+The penguin vocal system is unusually well suited to this task.
+Penguins identify partners and chicks by voice in crowded
+colonies~\cite{jouventin2002}, and the two-voice production system ---
+two independent harmonic series generated simultaneously by the
+two-sided syrinx --- produces beat structure that survives
+propagation and noise~\cite{aubin2000}. For the African penguin the
+vocal repertoire comprises distinct call types whose acoustic
+structure and function have been described in
+detail~\cite{favaro2014}, and the degradation of call spectra with
+transmission distance is a classic test of the acoustic adaptation
+hypothesis~\cite{morton1975,ey2009}. Together these results motivate
+the four competition problems: characterise the three sea-surface
+call types, quantify propagation degradation and the effective
+communication range, model behavioural responses to playback, and
+integrate the three into an index relevant to conservation
+management~\cite{data2026}.
+
+This paper develops one auditable chain of models answering those
+four problems. Each link is calibrated on the provided acoustic,
+propagation and playback data; every quantitative claim is produced
+by the repository code and checked by scripted assertion suites
+(378 assertions in total); and uncertainty is propagated end-to-end
+--- bootstrap confidence intervals for ranges, Wilson intervals for
+response rates, Wald intervals for odds ratios.
+
+The remainder of this paper is organised as follows. Section~2 states
+and justifies the modelling assumptions, Section~3 defines notation,
+Section~4 describes the data and pre-processing, Sections~5--8
+address Problems 1--4 respectively, Section~9 reports the
+cross-problem sensitivity analysis and model evaluation, and
+Section~10 concludes with the conservation implications.

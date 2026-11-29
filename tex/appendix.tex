@@ -1,0 +1,34 @@
+% =====================================================================
+%  appendix.tex — Software environment + full source code
+%  Official spec: appendix must give the software used and all source
+%  code. This file sits at the project ROOT, so code paths are
+%  code/xxx.py (no ../ prefix).
+% =====================================================================
+\section{Appendix: Software and Source Code}
+
+\subsection{Software environment}
+All computations were performed with Python 3.13 and the libraries
+numpy, pandas, scipy, scikit-learn and matplotlib (exact version
+bounds in \texttt{requirements.txt}); the random seed is fixed at 42.
+Statistical tests use \texttt{scipy.stats}; the classifier and
+imputation use \texttt{sklearn}~\cite{sklearn2011}; figures are
+exported at 300\,dpi in PNG and PDF. The supplementary experiment
+figures in the paper are rendered directly from the result tables by
+\texttt{../code/make\_extra\_figures.py} and
+\texttt{../code/make\_more\_figures.py}.
+
+\subsection{Source code}
+The complete, executable source is provided below and in the support
+archive (\texttt{Capmcm26305945fj.zip}).
+
+\lstinputlisting[language=Python,caption={\texttt{../code/q1\_classify.py} — Problem 1 classifier and nonparametric tests}]{../code/q1_classify.py}
+
+\lstinputlisting[language=Python,caption={\texttt{../code/q2\_decay.py} — Problem 2 fidelity fusion, degradation model, effective ranges}]{../code/q2_decay.py}
+
+\lstinputlisting[language=Python,caption={\texttt{../code/q3\_response.py} — Problem 3 response rates, combinations, logistic framework, latency models}]{../code/q3_response.py}
+
+\lstinputlisting[language=Python,caption={\texttt{../code/q4\_scenario.py} — Problem 4 effectiveness index, scenarios, diagnostics}]{../code/q4_scenario.py}
+
+\lstinputlisting[language=Python,caption={\texttt{../code/make\_extra\_figures.py} — supplementary experiment figures rendered from the result tables}]{../code/make_extra_figures.py}
+
+\lstinputlisting[language=Python,caption={\texttt{../code/make\_more\_figures.py} — further result figures (stratified response rates, noise responders, weight schemes, sampling diagnostics)}]{../code/make_more_figures.py}

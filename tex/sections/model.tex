@@ -1,0 +1,699 @@
+% =====================================================================
+%  sections/model.tex — the four modelling problems
+%  Numbers filled from tables/*.csv (pipeline verified 2026-11-27).
+%  Polish wording; keep every number traceable to its CSV.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+\section{Data Description and Pre-processing}
+
+The analysis uses the eleven provided datasets released with the
+problem statement~\cite{data2026}. Data01 contains 108
+sea-surface calls of the three types (44 flat, 40 mod, 24 tv) with
+eight acoustic measures (duration, characteristic frequencies F01/F02, peak
+frequency Fpeak, spectral quartiles Q25/Q50/Q75, pulse rate);
+Data02 contains 139 playback experiments (278 stimulus presentations:
+139 calls, 139 controls) across three behavioural contexts
+(commuting, searching, after) at observed distances of 5--200\,m;
+Data03--Data11 provide spectrogram, amplitude-spectrum and envelope
+correlations at 1\,m for the three call types over propagation
+distances up to 256\,m.
+
+Missingness in Data01 is structural: F02 is observed only for tv
+calls and PulseRate is missing for all flat calls. The classifier
+therefore uses median imputation with missing-indicator features so
+that the missingness pattern itself informs classification, while the
+nonparametric tests operate on raw values with group-wise deletion.
+All thresholds, weights and hyperparameters live in
+\texttt{config.yaml} (seed 42); no magic numbers appear in the code.
+
+% ---------------------------------------------------------------------
+\section{Problem 1: Acoustic Characteristics and Classification}
+
+\subsection{Descriptive statistics and visualisation}
+
+The three call types occupy distinct acoustic regimes
+(\texttt{tables/tab\_q1\_descriptive.csv}), following the species'
+vocal repertoire~\cite{favaro2014}: flat calls have a median
+duration of 0.37\,s with median F01 at 298\,Hz and Fpeak at 916\,Hz,
+whereas tv calls combine two simultaneous voice bands (F02 observed
+only for tv). Figure~\ref{fig:q1-cm} summarises the classifier
+performance discussed next, and Figure~\ref{fig:q1-dist} shows the
+marginal distributions of the eight measures per call type: duration
+and pulse structure separate flat and mod calls, while the second
+voice band (F02) exists only for tv calls.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig_q1_descriptive}
+  \caption{Distributions of the eight acoustic measures by call type
+  (Data01); structurally missing values (F02 for flat and mod,
+  PulseRate for flat) are omitted. Data: Data01 of the problem
+  statement.}
+  \label{fig:q1-dist}
+\end{figure}
+
+\subsection{Call-type classifier}
+
+We train a Random Forest~\cite{breiman2001} (300 trees, balanced class
+weights) with median imputation plus missing-value indicators,
+evaluated on a 30\% held-out test set of 33 calls (seed 42), and
+compare it with a scaled linear SVM~\cite{cortes1995}. The Random Forest reaches 93.9\% accuracy with
+macro-F1 0.947 (weighted F1 0.939); the SVM baseline attains 84.9\%
+(macro-F1 0.872). Per class, the Random Forest recovers all flat and
+tv test calls (recall 1.00) and keeps mod precision at 1.00 with
+recall 0.83 (\texttt{tables/tab\_q1\_metrics.csv}).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.72\textwidth]{fig_q1_cm}
+  \caption{Confusion matrix of the Random Forest classifier on the
+  held-out test calls (accuracy 93.9\%, macro-F1 0.947). Data:
+  \texttt{tables/tab\_q1\_metrics.csv}.}
+  \label{fig:q1-cm}
+\end{figure}
+
+Figure~\ref{fig:q1-metrics} compares per-class F1 of the two models:
+the Random Forest leads on every class except tv, where both reach
+1.00, and the gap is largest for flat calls.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.68\textwidth]{fig_q1_class_metrics}
+  \caption{Per-class F1 on the held-out test set: Random Forest
+  versus linear SVM. Data: \texttt{tables/tab\_q1\_metrics.csv}.}
+  \label{fig:q1-metrics}
+\end{figure}
+
+Feature importance is dominated by the two structural missingness
+indicators --- missingindicator\_F02 (0.326) and
+missingindicator\_PulseRate (0.231) --- followed by F02 (0.092) and
+PulseRate (0.078); the remaining spectral measures contribute
+0.037--0.058 each (Figure~\ref{fig:q1-imp};
+\texttt{tables/tab\_q1\_feature\_importance.csv}).
+In other words, the classifier exploits the presence/absence pattern
+of the second voice band and the pulse structure, which is exactly
+the physiological difference between the call types~\cite{favaro2014}.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.62\textwidth]{fig_q1_feature_importance}
+  \caption{Random Forest feature importances. The two structural
+  missingness indicators (F02, PulseRate) carry the most information,
+  confirming that the presence of the second voice band and the pulse
+  structure are the primary discriminators. Data:
+  \texttt{tables/tab\_q1\_feature\_importance.csv}.}
+  \label{fig:q1-imp}
+\end{figure}
+
+\subsection{Nonparametric tests}
+
+Kruskal--Wallis tests~\cite{kruskal1952} across the three call types flag Fpeak
+($H=12.28$, $p=0.0022$) and F01 ($H=9.14$, $p=0.0103$) as the most
+significant measures (\texttt{tables/tab\_q1\_nonparametric.csv}).
+After Bonferroni correction over the eight measures, only Fpeak
+remains significant (adjusted $p=0.017$), with the pairwise
+Mann--Whitney~\cite{mann1947} comparison flat vs mod also surviving correction
+(adjusted $p=0.031$). F02 and PulseRate are skipped because of their
+structural missingness; all other measures fail correction (adjusted
+$p\ge0.083$).
+
+\subsection{Discussion of call functions}
+
+Two facts follow for the downstream models. First, the flat call is
+a short, low-frequency, single-voice signal and the modulated call
+adds amplitude modulation at similar spectral content, so their
+information content differs mainly in temporal structure rather than
+in spectral position. Second, tv calls carry a second simultaneous
+voice band, giving them distinctive spectral content that both the
+classifier (via F02) and the propagation analysis identify as more
+robust. We therefore carry Fpeak, F01/F02 and the envelope-based
+measures forward as the key inputs to Problems~2 and~3, and treat
+pulse rate as type-specific rather than universal.
+
+% ---------------------------------------------------------------------
+\section{Problem 2: Propagation Degradation and Effective Range}
+
+\subsection{Fused fidelity measure}
+
+Figure~\ref{fig:q2-measures} shows the three component correlations
+separately before fusion: spectrogram correlation decays fastest with
+distance, amplitude-spectrum correlation is intermediate, and
+envelope correlation is the most durable carrier of the three —
+consistent with the design of the original propagation
+experiments~\cite{data2026}.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig_q2_fidelity_measures}
+  \caption{Component correlations with the 1\,m reference before
+  fusion: spectrogram (left), amplitude spectrum (middle), envelope
+  (right), $\pm$1 sd. Data: \texttt{tables/tab\_q2\_fidelity.csv}.}
+  \label{fig:q2-measures}
+\end{figure}
+
+For each call type and propagation distance we compute three
+correlations between the propagated signal and the 1\,m reference ---
+spectrogram correlation, amplitude-spectrum correlation and
+amplitude-envelope correlation --- and fuse them into a single
+fidelity value by equal-weight averaging of the three measures
+(Figure~\ref{fig:q2-measures}; \texttt{tables/tab\_q2\_fidelity.csv}).
+At 4\,m the fused fidelity
+is 0.86 (flat) and 0.83 (mod); flat decays to 0.65 at 64\,m, 0.39 at
+128\,m and 0.18 at 256\,m, whereas mod and tv retain higher fidelity
+over the same distances.
+
+\subsection{Degradation model}
+
+Signal degradation with distance is a core prediction of the acoustic
+adaptation hypothesis~\cite{morton1975,ey2009}. The fused fidelity is
+well described by a stretched-exponential decay
+\begin{equation}
+F(d) = a + (1-a)\,\exp\!\left[-k\,(d/s)^{\mathrm{shape}}\right],
+\label{eq:q2-decay}
+\end{equation}
+fitted per call type with $a=0$ (fidelity vanishing at large
+distance), scale $s=100$\,m. Flat decays fastest (rate
+$k=0.755$, shape $0.768$, $R^2=0.867$, RMSE $0.095$), mod
+intermediate ($k=0.538$, shape $0.729$, $R^2=0.766$), and tv slowest
+with the heaviest tail ($k=0.503$, shape $0.413$, $R^2=0.520$;
+\texttt{tables/tab\_q2\_models.csv}). The lower $R^2$ for tv reflects
+its slower, more variable decay across the measured span rather than
+model failure.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.75\textwidth]{fig_q2_fidelity}
+  \caption{Fused fidelity versus propagation distance for the three
+  call types ($\pm$1 sd band). Data: \texttt{tables/tab\_q2\_fidelity.csv}.}
+  \label{fig:q2-fidelity}
+\end{figure}
+
+The fitted curves track the observed means closely over the measured
+span (Figure~\ref{fig:q2-degr}): the horizontal threshold lines show
+where each call type crosses the three recognition levels, and the
+ordering of the crossings already anticipates the effective ranges
+derived next.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.75\textwidth]{fig_q2_degradation}
+  \caption{Fitted stretched-exponential degradation curves (lines)
+  with observed mean fidelity (markers) per call type; horizontal
+  lines mark the three recognition thresholds. Data:
+  \texttt{tables/tab\_q2\_models.csv}.}
+  \label{fig:q2-degr}
+\end{figure}
+
+\subsection{Tiered thresholds and effective ranges}
+
+Following the problem setting, recognition requires the propagated
+signal to retain a minimum similarity to the original call. We adopt
+a tiered scheme with potential recognition $\tau_{\mathrm{p}}=0.30$,
+recognition $\tau_{\mathrm{r}}=0.50$ and reliable recognition
+$\tau_{\mathrm{rel}}=0.70$ (\texttt{config.yaml}). Inverting
+Eq.~\eqref{eq:q2-decay} at each threshold and bootstrapping~\cite{efron1979} the
+fidelity estimates (500 resamples) yields the effective ranges in
+Table~\ref{tab:q2-range}.
+
+\begin{table}[!ht]
+\centering
+\caption{Effective communication range (m, bootstrap 95\% CI) under
+the three recognition thresholds. Ranges marked * are extrapolations
+beyond the 256\,m measured span (\texttt{beyond\_data=True}).}
+\label{tab:q2-range}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Call type & potential (0.30) & recognition (0.50) & reliable (0.70) \\
+\midrule
+flat & 183.5 [179.8, 187.2] & 89.4 [87.8, 91.2]  & 37.7 [36.0, 39.4] \\
+mod  & 301.8* [291.1, 313.2] & 141.5 [138.2, 145.0] & 56.9 [54.9, 59.1] \\
+tv   & 828.2* [733.7, 946.1] & 217.2 [206.4, 230.4] & 43.4 [41.3, 45.4] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:q2-rangefig} visualises the same bootstrap
+distributions: the potential-recognition ranges separate the call
+types by up to a factor of 4.5, while the reliable-recognition bars
+compress into the common 38--57\,m band.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.75\textwidth]{fig_q2_effective_range}
+  \caption{Effective communication range per call type under the
+  three recognition thresholds with bootstrap 95\% CIs (same data as
+  Table~\ref{tab:q2-range}). Data:
+  \texttt{tables/tab\_q2\_effective\_range.csv}.}
+  \label{fig:q2-rangefig}
+\end{figure}
+
+Three readings follow. (i) Under reliable recognition all call types
+compress to 38--57\,m: reliable information transfer is a
+short-range phenomenon. (ii) Under potential recognition the ranking
+is tv $\gg$ mod $>$ flat, and the tv range exceeds the measured span,
+so it must be quoted as an extrapolation. (iii) The tv call's
+stretched-exponential shape ($0.41$) gives it the heaviest tail,
+making it the natural long-distance carrier --- consistent with the
+two-voice production system of penguins~\cite{aubin2000} --- while
+mod overtakes tv once strict reliability is required (56.9 vs
+43.4\,m at $\tau=0.70$) because its decay is steeper but more
+predictable.
+
+\subsection{Sensitivity analysis of thresholds}
+
+Figure~\ref{fig:q2-scan} traces the effective range through the full
+threshold scan. Threshold and fidelity-decay scans
+(\texttt{tables/tab\_q2\_sensitivity.csv}) show that the ranking
+tv $>$ mod $>$ flat is preserved across the whole scanned threshold
+range up to $\tau=0.6$, while the absolute ranges shift smoothly with
+the threshold; at strict thresholds the reliability ranking becomes
+mod $\ge$ tv $>$ flat (56.9 vs 43.4 vs 37.7\,m at $\tau=0.70$).
+Conclusions that depend on the threshold are therefore the absolute
+distances, not the ordering.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.72\textwidth]{fig_q2_threshold_scan}
+  \caption{Effective communication range versus recognition
+  threshold for the three call types (log scale); the dashed line
+  marks the 256\,m measured span — ranges above it are
+  extrapolations. Data: \texttt{tables/tab\_q2\_sensitivity.csv}.}
+  \label{fig:q2-scan}
+\end{figure}
+
+The companion reduction panel adds the noise dimension: under the
+reliable criterion a uniform fidelity loss of 20\% compresses the
+effective ranges to 4.0--14.8\,m, with the heavy-tailed tv call
+losing its long-range advantage most steeply (43.4$\to$4.0\,m
+versus 56.9$\to$14.8\,m for mod and 37.7$\to$10.5\,m for flat).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_q2_sensitivity}
+  \caption{Left: effective range versus recognition threshold; right:
+  reliable-criterion effective range versus uniform fidelity
+  reduction (noise proxy, 0--20\%). Data:
+  \texttt{tables/tab\_q2\_sensitivity.csv}.}
+  \label{fig:q2-sens}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{Problem 3: Behavioural Responses to Playback}
+
+\subsection{Overall and stratified response rates}
+
+Penguin vocal recognition is central to the species' breeding
+cology~\cite{jouventin2002}; accordingly, the playback experiment
+was designed around three behavioural contexts. Across 139
+experiments per stimulus class, natural calls elicit a
+response in 64.7\% of trials (Wilson 95\% CI~\cite{wilson1927}
+56.5--72.2\%) against 12.9\% (8.4--19.5\%) for controls; head-up 39.6\% vs 9.4\%,
+vocalisation 54.7\% vs 3.6\%, approach 16.5\% vs 0.0\%
+(\texttt{tables/tab\_q3\_overall.csv}). The marginal per-type rates
+are 60.4\% (flat), 63.6\% (mod) and 69.0\% (tv)
+(\texttt{tables/tab\_q4\_sample\_diagnostics.csv}).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.75\textwidth]{fig_q3_response_rates}
+  \caption{Overall and per-behaviour response rates for natural calls
+  versus control sounds with Wilson 95\% CIs. Data:
+  \texttt{tables/tab\_q3\_overall.csv}.}
+  \label{fig:q3-rates}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.68\textwidth]{fig_q3_overall_ci}
+  \caption{Per-behaviour response rates with Wilson 95\% CIs for
+  natural calls versus control sounds. Data:
+  \texttt{tables/tab\_q3\_overall.csv}.}
+  \label{fig:q3-ci}
+\end{figure}
+
+The stratification by context, distance and group size
+(Figures~\ref{fig:q3-ctx}, \ref{fig:q3-dist}, \ref{fig:q3-grp})
+shows where the 64.7\% aggregate comes from: searching groups respond
+at 94.7\% versus 53.8\% while commuting and 52.8\% after (controls
+9.2--19.4\%); calls within 50\,m elicit 76.1\% versus 55.1\% at
+51--100\,m (the >150\,m call bin holds only $n=5$ trials); and small
+groups ($\le$8) respond at 79.5\% versus 48.5\% in larger ones.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.62\textwidth]{fig_q3_context_rates}
+  \caption{Response rate by behavioural context for natural calls
+  versus control sounds (Wilson 95\% CIs). Data:
+  \texttt{tables/tab\_q3\_by\_factor.csv}.}
+  \label{fig:q3-ctx}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.62\textwidth]{fig_q3_response_distance}
+  \caption{Response rate versus playback-distance bin (calls versus
+  controls, Wilson 95\% CIs); the >150\,m call bin contains only
+  $n=5$ trials. Data: \texttt{tables/tab\_q3\_by\_factor.csv}.}
+  \label{fig:q3-dist}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.52\textwidth]{fig_q3_group_size}
+  \caption{Response rate by group-size bin ($\le$8 versus $>$8
+  penguins; calls versus controls, Wilson 95\% CIs). Data:
+  \texttt{tables/tab\_q3\_by\_factor.csv}.}
+  \label{fig:q3-grp}
+\end{figure}
+
+\subsection{Response combinations}
+
+The eight combinations of head-raise (H), vocalisation (V) and
+approach (A) are far from uniform under calls: no-response drops to
+35.3\%, with vocal-only 20.9\%, head-up+voice 20.1\% and
+all-three 10.1\% the dominant active combinations; under controls
+87.1\% of trials produce no response and no combination exceeds
+9.4\% (\texttt{tables/tab\_q3\_combinations.csv}). The distribution
+differs strongly between stimulus classes ($\chi^2=98.8$, dof 7,
+$p\approx1.9\times10^{-18}$; permutation $p=10^{-4}$, the permutation
+floor). Several low-count cells carry a low-expected-frequency
+warning, which the permutation test addresses.
+
+Figure~\ref{fig:q3-combo} shows the full distribution behind these
+numbers: the two stimulus profiles are near-mirror images ---
+controls concentrate on no-response (87.1\%) while calls spread over
+vocal-only (20.9\%), head-up+voice (20.1\%) and all-three (10.1\%).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_q3_combinations}
+  \caption{Distribution of the eight response combinations (H/V/A)
+  for natural calls versus control sounds; the annotation reports the
+  permutation test ($p=10^{-4}$, the permutation floor). Data:
+  \texttt{tables/tab\_q3\_combinations.csv}.}
+  \label{fig:q3-combo}
+\end{figure}
+
+\subsection{Unified logistic framework}
+
+Within one logistic framework (12 targets, context, distance, group
+size and call type as covariates; 278 presentations), every call type
+raises the odds of responding relative to control after adjustment:
+OR 5.00 [2.22, 11.26] (flat), 5.01 [2.01, 12.47] (mod) and 11.80
+[5.20, 26.80] (tv) for any response
+(\texttt{tables/tab\_q3\_model\_effects.csv}). Behaviour specificity
+emerges clearly: vocalisation is the most call-driven behaviour (OR
+9.12 flat, 5.02 mod, 13.97 tv), head-up is uniformly elevated (OR
+3.9--4.1), and approach is significant only for mod (4.77,
+$p=0.0098$) and tv (6.12, $p=0.0010$) but not flat (1.87,
+$p=0.32$). At the combination level, head-up+voice is strongly
+recruited by flat calls (OR 8.68, $p=3.0\times10^{-5}$) and tv calls
+(OR 3.55, $p=0.025$), all-three responses by tv (OR 3.81, $p=0.031$),
+and vocal-only by tv (OR 5.25, $p=0.00086$). Model fit is acceptable
+(McFadden $R^2$: response 0.34, vocal 0.38, head-up 0.22, approach
+0.25; all LR $p\le2\times10^{-4}$;
+\texttt{tables/tab\_q3\_model\_fit.csv}).
+
+Figure~\ref{fig:q3-forest} displays the odds ratios with 95\% CIs on
+a log scale: every call-type effect lies far right of the dashed
+no-effect line, and the tv vocalisation effect (OR 13.97) is the
+single largest coefficient in the framework.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.72\textwidth]{fig_q3_effects}
+  \caption{Odds-ratio forest plot of the call-type effects versus
+  control in the unified logistic framework (log scale, 95\% CIs;
+  dashed line marks OR = 1). Data:
+  \texttt{tables/tab\_q3\_model\_effects.csv}.}
+  \label{fig:q3-forest}
+\end{figure}
+
+\subsection{Response latency}
+
+For response intensity we model the time until each behaviour is
+initiated with log-linear latency models and Duan smearing~\cite{duan1983}
+retransformation (\texttt{tables/tab\_q3\_latency\_models.csv}).
+Table~\ref{tab:q3-latency} reports predicted latencies under the
+representative conditions required by the problem --- Npenguins at
+its median (8), distances 50/100/150\,m, averaged over contexts
+(\texttt{tables/tab\_q3\_latency\_predictions.csv}). Two patterns
+stand out: latencies lengthen with distance for every call type, and
+behaviour is hierarchically ordered --- head-up first (1.75--2.39\,s),
+vocalisation second (2.76--4.54\,s), approach last (7.1--16.0\,s).
+Where the model predicts no initiated response (dash), the outcome is
+treated as no response, not as an infinite latency; control stimuli
+never predict an approach within the observation window, and their
+head-up latencies (1.27--1.42\,s) are shorter than call-evoked ones,
+consistent with a brief orienting reflex rather than recruitment.
+
+\begin{table}[!ht]
+\centering
+\caption{Predicted response latency (s) under representative
+conditions: Npenguins at its median (8), distances 50/100/150\,m.
+A dash marks the no-response regime. Values from
+\texttt{tables/tab\_q3\_latency\_predictions.csv}.}
+\label{tab:q3-latency}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Behaviour & Call type & 50\,m & 100\,m & 150\,m \\
+\midrule
+head-up & flat & 1.75 & 1.88 & 1.96 \\
+        & mod  & 1.90 & ---  & 2.13 \\
+        & tv   & 2.13 & 2.29 & 2.39 \\
+\addlinespace
+vocal   & flat & 2.76 & 3.36 & 3.77 \\
+        & mod  & 2.80 & ---  & 3.83 \\
+        & tv   & 3.31 & 4.04 & 4.54 \\
+\addlinespace
+approach & flat & 10.71 & 13.82 & 16.04 \\
+         & mod  & 8.43  & ---   & 12.63 \\
+         & tv   & 7.07  & 9.12  & 10.59 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig_q3_latency_distance}
+  \caption{Predicted latency versus playback distance for the three
+  behaviours at the median group size (Npenguins = 8, contexts
+  pooled); error bars are bootstrap 95\% CIs. The absent point marks
+  the mod@100\,m no-response regime. Data:
+  \texttt{tables/tab\_q3\_latency\_predictions.csv}.}
+  \label{fig:q3-lat}
+\end{figure}
+
+The per-behaviour panels (Figure~\ref{fig:q3-lat-per}) make the
+hierarchy explicit --- one axis per behaviour --- with crosses
+marking the no-response conditions, which concentrate in the mod
+call at 100\,m.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_q3_latency}
+  \caption{Predicted response latency versus playback distance,
+  shown per behaviour (head-up, vocalisation, approach); crosses mark
+  no-response conditions. Data:
+  \texttt{tables/tab\_q3\_latency\_predictions.csv}.}
+  \label{fig:q3-lat-per}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{Problem 4: Effectiveness Index and Conservation Scenarios}
+
+\subsection{Index construction}
+
+We integrate the three preceding models into an acoustic
+communication effectiveness index
+\begin{equation}
+I_{\mathrm{comm}} = \exp\!\Big(\textstyle\sum_k W_k \ln C_k\Big),
+\end{equation}
+a weighted geometric mean of four components with baseline weights
+$W_{\mathrm{signal}}=0.4$, $W_{\mathrm{combination}}=0.25$,
+$W_{\mathrm{context}}=0.2$ and $W_{\mathrm{group}}=0.15$
+(\texttt{tables/tab\_q4\_index\_weights.csv}). The components have
+direct ecological readings: \emph{signal} is the recognisability of
+the propagated call (fidelity between the potential- and
+reliable-recognition thresholds); \emph{combination} is the
+probability mass on multi-behaviour response combinations, i.e.\
+recruitment strength; \emph{context} is the observed context-specific
+response rate of the group's behavioural state; and \emph{group} is
+the chance that at least one penguin in the observed group responds.
+Two alternative weight schemes (signal-heavy 0.6/0.2/0.1/0.1 and
+behaviour-heavy 0.25/0.35/0.3/0.1) are carried as stress tests.
+
+\subsection{Effective radius and expected responders}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.72\textwidth]{fig_q4_radius_context}
+  \caption{Effective communication radius by behavioural context for
+  the three call types (group of eight, bootstrap 95\% CIs). Data:
+  \texttt{tables/tab\_q4\_effective\_radius.csv}.}
+  \label{fig:q4-ctx}
+\end{figure}
+
+Figure~\ref{fig:q4-rad} extends this to the stress scenarios: the
+right panel traces the radius under uniform fidelity losses of
+0--20\% at baseline and raised thresholds, where a 20\% loss with
+$\theta=0.7$ compresses every radius to 4--15\,m.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig_q4_effective_radius}
+  \caption{Left: baseline effective radius by context; right:
+  effective radius under uniform fidelity reduction (0--20\%) at the
+  baseline (solid) and raised (dashed) recognition thresholds. Data:
+  \texttt{tables/tab\_q4\_scenarios.csv}.}
+  \label{fig:q4-rad}
+\end{figure}
+
+Applying the index with acceptance threshold $I\ge0.6$ to a typical
+group of eight penguins (median observed group size; individual
+response propensity 0.5) gives effective communication radii of
+66.6\,m [65.4, 67.9] for flat, 114.7\,m [112.0, 117.6] for mod and
+149.9\,m [142.4, 159.0] for tv
+(\texttt{tables/tab\_q4\_effective\_radius.csv}); context modulates
+these radii (tv: 155\,m commuting, 191\,m searching, 73\,m after;
+Figure~\ref{fig:q4-ctx}).
+Expected responders per playback at 50\,m are 2.62 (flat), 2.89 (mod)
+and 2.85 (tv) out of eight; at 100\,m flat already falls to zero
+while mod retains 2.52 and tv 2.59; at 150\,m only tv still recruits
+2.40 responders (Figure~\ref{fig:q4-resp};
+\texttt{tables/tab\_q4\_expected\_responders.csv}).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.68\textwidth]{fig_q4_responders_distance}
+  \caption{Expected responders per playback versus distance for the
+  three call types (group of eight, contexts pooled). Data:
+  \texttt{tables/tab\_q4\_expected\_responders.csv}.}
+  \label{fig:q4-resp}
+\end{figure}
+
+Figure~\ref{fig:q4-er} adds the propensity dimension: at the 50\,m
+reference the expected responders scale linearly in $p$
+($E(d)\propto p$ by construction), while the distance panel repeats
+the flat call's collapse beyond 100\,m.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig_q4_expected_responders}
+  \caption{Left: expected responders per playback versus distance
+  (typical group size); right: expected responders at the 50\,m
+  reference versus the individual response propensity. Data:
+  \texttt{tables/tab\_q4\_expected\_responders.csv}.}
+  \label{fig:q4-er}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.75\textwidth]{fig_q4_index}
+  \caption{Communication effectiveness index decomposition by call
+  type. Data: \texttt{tables/tab\_q4\_index\_components.csv}.}
+  \label{fig:q4-index}
+\end{figure}
+
+\subsection{Noise scenarios and sensitivity}
+
+Ambient-noise scenarios are represented as a fidelity reduction of
+0--20\% combined with recognition-threshold shifts
+(Figure~\ref{fig:q4-scen}; \texttt{tables/tab\_q4\_scenarios.csv}). A 10\% fidelity reduction
+cuts the effective radius by 24.1\% (flat, 66.6$\to$50.6\,m), 23.5\%
+(mod) and 37.7\% (tv); at the 50\,m reference the expected responders
+decline more gently ($-8.0\%$ flat, $-5.2\%$ mod, $-7.5\%$ tv at
+10\% reduction), because short-range recruitment is buffer-dominated.
+The ranking is stable under individual response propensity
+($p=0.1$--$0.9$: tv radius 95.4$\to$150.3\,m, expected responders
+0.57$\to$5.12) and group size (3/8/15/23 penguins: 1.07, 2.85, 5.34,
+8.18 responders for tv), and under the alternative weight schemes
+(Figure~\ref{fig:q4-sens-pi} for the propensity scan); flat is the
+most scheme-sensitive type (66.6$\to$70.1 signal-heavy,
+unreachable behaviour-heavy).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig_q4_scenario_grid}
+  \caption{Effective radius under combined fidelity reduction
+  (0--20\%) and stricter recognition thresholds, per call type. Data:
+  \texttt{tables/tab\_q4\_scenarios.csv}.}
+  \label{fig:q4-scen}
+\end{figure}
+
+Figure~\ref{fig:q4-noise} follows the responders through the same
+noise ladder at the 50\,m reference: from 2.62/2.89/2.85 responders at
+zero reduction to 2.17/2.50/2.39 at 20\%, so short-range recruitment
+degrades gracefully while the radius itself collapses.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{fig_q4_noise_responders}
+  \caption{Expected responders at the 50\,m reference under uniform
+  fidelity reduction (0--20\%), baseline threshold, contexts pooled.
+  Data: \texttt{tables/tab\_q4\_scenarios.csv}.}
+  \label{fig:q4-noise}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_q4_sensitivity_pi}
+  \caption{Sensitivity of the effective radius (left) and expected
+  responders at 50\,m (right) to the individual response propensity
+  $p$ from 0.1 to 0.9. Data:
+  \texttt{tables/tab\_q4\_sensitivity.csv}.}
+  \label{fig:q4-sens-pi}
+\end{figure}
+
+The weight-scheme stress test (Figure~\ref{fig:q4-scheme}) leaves the
+ordering intact while exposing sensitivity: signal-heavy lifts flat
+to 70.1\,m and dips tv slightly to 147.6\,m, whereas the
+behaviour-heavy scheme pushes mod to 80.2\,m and tv to 81.2\,m and
+leaves flat unreachable (index below 0.6).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{fig_q4_scheme_weights}
+  \caption{Effective radius under the baseline, signal-heavy and
+  behaviour-heavy weight schemes; a zero bar marks the index
+  unreachable at the 0.6 threshold. Data:
+  \texttt{tables/tab\_q4\_sensitivity.csv}.}
+  \label{fig:q4-scheme}
+\end{figure}
+
+The remaining stress dimensions appear in
+Figure~\ref{fig:q4-sens2}: the radius is essentially flat in group
+size beyond $N\approx8$ (flat 66.6--66.7\,m and tv 149.9--150.3\,m
+from $N=8$ to $23$) because the group component saturates, while it
+expands steadily with the response propensity.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_q4_sensitivity}
+  \caption{Effective-radius sensitivity to the observed group size
+  $N$ (left) and the individual response propensity $p$ (right).
+  Data: \texttt{tables/tab\_q4\_sensitivity.csv}.}
+  \label{fig:q4-sens2}
+\end{figure}
+
+\subsection{Sample diagnostics}
+
+The playback sample supports the marginal estimates (Wilson half-width
+0.12--0.16 per type) but individual context$\times$call-type cells
+(9--25 trials, half-widths 0.12--0.26; Figure~\ref{fig:q4-diag}) are
+below the $\approx$97 trials needed for a 0.1-wide CI
+(\texttt{tables/tab\_q4\_sample\_diagnostics.csv}), and two Q2 ranges
+are extrapolated beyond the 256\,m measurement span. The quantitative
+rankings should therefore be read as robust, while long-range absolute
+values carry stated extrapolation uncertainty.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.62\textwidth]{fig_q4_diagnostics}
+  \caption{Wilson 95\% CI half-width of each
+  context$\times$call-type cell versus its trial count; the dashed
+  lines mark the 0.1 target and the $\approx$97 trials it requires.
+  Data: \texttt{tables/tab\_q4\_sample\_diagnostics.csv}.}
+  \label{fig:q4-diag}
+\end{figure}

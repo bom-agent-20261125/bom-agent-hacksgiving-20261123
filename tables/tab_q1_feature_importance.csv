@@ -1,0 +1,11 @@
+﻿feature,importance
+missingindicator_F02,0.326089
+missingindicator_PulseRate,0.230575
+F02,0.091788
+PulseRate,0.077784
+Duration,0.057957
+Q50,0.046842
+F01,0.044586
+Fpeak,0.044133
+Q25,0.043441
+Q75,0.036805

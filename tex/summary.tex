@@ -1,0 +1,66 @@
+% =====================================================================
+%  summary.tex — PAGE 1 summary sheet
+%  Numbers filled from tables/*.csv (pipeline verified 2026-11-27,
+%  378 assertions passed). Polish the wording, keep the numbers.
+% =====================================================================
+\begin{abstract}
+
+% Paper title — shown above the summary text
+\begin{center}
+  {\large\bfseries Modelling Acoustic Communication and Playback
+  Responses of African Penguins at Sea\par}
+  \vspace{0.8em}
+\end{center}
+
+We model African penguin acoustic communication at sea in four linked
+steps --- call-type classification, propagation degradation, playback
+response modelling, and an integrated communication-effectiveness
+index --- calibrated on the provided acoustic, propagation and
+playback data and verified by 378 scripted assertions.
+
+For Problem 1, a Random Forest classifier (300 trees, balanced class
+weights, median imputation with missing-value indicators) trained on
+the recorded sea-surface calls reaches 93.9\% accuracy and 0.947
+macro-F1 on a 30\% held-out test set, versus 84.9\% for a linear SVM
+baseline; the two structural missingness indicators (F02, PulseRate)
+are the top-two importances (0.326, 0.231). Kruskal--Wallis tests
+followed by Bonferroni-corrected Mann--Whitney comparisons show that
+peak frequency is the only measure that differs significantly across
+call types after correction (adjusted $p=0.017$ overall, $p=0.031$
+flat vs mod).
+
+For Problem 2, we fuse spectrogram, amplitude-spectrum and envelope
+correlations into a distance-dependent fidelity $F(d)$ and fit a
+stretched-exponential degradation model per call type ($R^2=0.87$,
+0.77, 0.52 for flat, mod, tv). Under the potential-recognition
+threshold (0.30) the effective ranges are 183\,m (flat), 302\,m (mod)
+and 828\,m (tv), the latter two extrapolated beyond the 256\,m
+measured span; under reliable recognition (0.70) they collapse to
+38\,m, 57\,m and 43\,m. The two-voice call degrades slowest and is
+the most robust carrier over long distances.
+
+For Problem 3, playbacks of natural calls elicit an overall response
+in 64.7\% of trials (Wilson 95\% CI 56.5--72.2\%) versus 12.9\% for
+controls, and the distribution of the eight response-behaviour
+combinations differs strongly ($\chi^2$ $p\approx1.9\times10^{-18}$,
+permutation $p=10^{-4}$). In a common logistic framework adjusting
+for context, distance and group size, natural calls raise the odds of
+any response by a factor of 5.0 (flat), 5.0 (mod) and 11.8 (tv), with
+vocalisation the most call-specific behaviour (tv OR 14.0). At the
+median group size of eight penguins, predicted head-up latency grows
+from 1.75\,s (50\,m) to 1.96\,s (150\,m) for flat and from 2.13\,s to
+2.39\,s for tv.
+
+For Problem 4, a four-component weighted geometric-mean index
+(signal 0.4, response combination 0.25, context 0.2, group 0.15)
+yields effective communication radii of 66.6\,m (flat), 114.7\,m (mod)
+and 149.9\,m (tv) for a typical group of eight, and 2.6--2.9 expected
+responders per playback at 50\,m; tv is the only call type still
+recruiting about 2.4 responders at 150\,m. The ranking is stable under
+individual-response and group-size perturbations and under alternative
+weight schemes, supporting evidence-based buffer-zone design and
+two-voice-biased playback surveys for conservation management.
+
+\keywords{African penguin\quad acoustic communication\quad call classification\quad signal degradation\quad behavioural response\quad conservation management}
+
+\end{abstract}

@@ -1,0 +1,13 @@
+﻿model,class,precision,recall,f1_score,support
+random_forest,flat,0.875,1.0,0.933333,14
+random_forest,mod,1.0,0.833333,0.909091,12
+random_forest,tv,1.0,1.0,1.0,7
+random_forest,macro avg,0.958333,0.944444,0.947475,33
+random_forest,weighted avg,0.94697,0.939394,0.938659,33
+random_forest,accuracy,,,0.939394,33
+svm,flat,0.846154,0.785714,0.814815,14
+svm,mod,0.769231,0.833333,0.8,12
+svm,tv,1.0,1.0,1.0,7
+svm,macro avg,0.871795,0.873016,0.871605,33
+svm,weighted avg,0.850816,0.848485,0.848709,33
+svm,accuracy,,,0.848485,33

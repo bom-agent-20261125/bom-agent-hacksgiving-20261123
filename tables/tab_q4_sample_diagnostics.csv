@@ -1,0 +1,13 @@
+scope,call_type,context,n_trials,n_events,response_rate,smoothed_response_rate,wilson_ci_half_width,target_ci_half_width,required_n_for_target,min_expected_combo_count,combo_low_expected_warning,min_observed_distance_m,max_observed_distance_m,n_distance_points,q2_max_distance_m,q2_beyond_data_classes
+cell,flat,commuting,25,11,0.44,0.455369,0.181335,0.1,97,0.5,True,5.0,200.0,13,256.0,2
+cell,flat,searching,11,10,0.909091,0.868843,0.180563,0.1,97,0.5,True,5.0,200.0,13,256.0,2
+cell,flat,after,12,8,0.666667,0.663926,0.235629,0.1,97,0.5,True,5.0,200.0,13,256.0,2
+marginal,flat,ALL,48,29,0.604167,0.602263,0.133344,0.1,97,0.5,True,5.0,200.0,13,256.0,2
+cell,mod,commuting,15,6,0.4,0.429116,0.222143,0.1,97,0.5,True,5.0,200.0,13,256.0,2
+cell,mod,searching,9,9,1.0,0.935906,0.149573,0.1,97,0.5,True,5.0,200.0,13,256.0,2
+cell,mod,after,9,6,0.666667,0.663179,0.262607,0.1,97,0.5,True,5.0,200.0,13,256.0,2
+marginal,mod,ALL,33,21,0.636364,0.631166,0.155983,0.1,97,0.5,True,5.0,200.0,13,256.0,2
+cell,tv,commuting,25,18,0.72,0.714628,0.166464,0.1,97,0.5,True,5.0,200.0,13,256.0,2
+cell,tv,searching,18,17,0.944444,0.914748,0.123849,0.1,97,0.5,True,5.0,200.0,13,256.0,2
+cell,tv,after,15,5,0.333333,0.370292,0.215551,0.1,97,0.5,True,5.0,200.0,13,256.0,2
+marginal,tv,ALL,58,40,0.689655,0.687682,0.115905,0.1,97,0.5,True,5.0,200.0,13,256.0,2

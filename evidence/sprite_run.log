@@ -1,0 +1,390 @@
+=== Q1 verification ===
+[PASS] 01 seed == 42
+[PASS] 02 team id 26305945 in config.yaml
+[PASS] 03 team id 26305945 in README.md
+[PASS] 04 no .env in repo
+[PASS] 05 no credentials in tracked text
+[PASS] 06 sample count == 108
+[PASS] 07 feature order matches config
+[PASS] 08 labels == {flat, mod, tv}
+[PASS] 09 F02 present only for tv
+[PASS] 10 PulseRate absent for flat
+[PASS] 11 no missing values outside F02/PulseRate
+[PASS] 12 split reproducible with fixed seed
+[PASS] 13 hold-out size == ceil(n * test_size)
+[PASS] 14 stratified hold-out
+[PASS] 15 RandomForest deterministic
+[PASS] 16 SVM deterministic
+[PASS] 17 primary model beats baseline
+[PASS] 18 tab_q1_metrics.csv matches recomputation (all cells)
+[PASS] 19 confusion matrix totals == hold-out size
+[PASS] 20 confusion matrix diagonal == reported accuracy (6 dp)
+[PASS] 21 feature importance sums to 1
+[PASS] 22 importance has one row per expanded feature
+[PASS] 23 importance table matches refitted RF
+[PASS] 24 at least two non-parametric tests
+[PASS] 25 tests are Kruskal-Wallis + Mann-Whitney
+[PASS] 26 Kruskal-Wallis table matches scipy recomputation
+[PASS] 27 Mann-Whitney table matches scipy recomputation
+[PASS] 28 all p-values in [0, 1]
+[PASS] 29 Bonferroni never decreases significance
+[PASS] 30 Bonferroni factor correct (kruskal_wallis, x8)
+[PASS] 31 Bonferroni factor correct (mann_whitney_u, x24)
+[PASS] 32 Fpeak significant after correction
+[PASS] 33 descriptive table covers every class/feature
+[PASS] 34 descriptive n + n_missing == class size
+[PASS] 35 confusion matrix png exists
+[PASS] 36 confusion matrix pdf exists
+[PASS] 37 png saved at dpi 300
+[PASS] 38 all outputs lowercase_with_underscores
+----------------------------------------
+38 passed, 0 failed
+=== Q2 verification ===
+[PASS] 01 seed == 42
+[PASS] 02 team id present
+[PASS] 03 bootstrap seed == 42
+[PASS] 04 3 classes configured
+[PASS] 05 3 metrics configured
+[PASS] 06 distances 4..256
+[PASS] 07 weights sum to 1
+[PASS] 08 primary criteria are potential+reliable
+[PASS] 09 tiered thresholds ordered
+[PASS] 10 9 data files exist
+[PASS] 11 flat fidelity shape 300x7
+[PASS] 12 flat fidelity finite values present
+[PASS] 13 flat fidelity in [0,1]
+[PASS] 14 flat mean fidelity decreases 4m->256m
+[PASS] 15 mod fidelity shape 300x7
+[PASS] 16 mod fidelity finite values present
+[PASS] 17 mod fidelity in [0,1]
+[PASS] 18 mod mean fidelity decreases 4m->256m
+[PASS] 19 tv fidelity shape 300x7
+[PASS] 20 tv fidelity finite values present
+[PASS] 21 tv fidelity in [0,1]
+[PASS] 22 tv mean fidelity decreases 4m->256m
+[PASS] 23 table exists: fidelity_table
+[PASS] 24 table exists: model_table
+[PASS] 25 table exists: effective_table
+[PASS] 26 table exists: sensitivity_table
+[PASS] 27 png exists: fig_q2_fidelity
+[PASS] 28 pdf exists: fig_q2_fidelity
+[PASS] 29 name lowercase: fig_q2_fidelity
+[PASS] 30 dpi 300: fig_q2_fidelity
+[PASS] 31 png exists: fig_q2_degradation
+[PASS] 32 pdf exists: fig_q2_degradation
+[PASS] 33 name lowercase: fig_q2_degradation
+[PASS] 34 dpi 300: fig_q2_degradation
+[PASS] 35 png exists: fig_q2_effective_range
+[PASS] 36 pdf exists: fig_q2_effective_range
+[PASS] 37 name lowercase: fig_q2_effective_range
+[PASS] 38 dpi 300: fig_q2_effective_range
+[PASS] 39 png exists: fig_q2_sensitivity
+[PASS] 40 pdf exists: fig_q2_sensitivity
+[PASS] 41 name lowercase: fig_q2_sensitivity
+[PASS] 42 dpi 300: fig_q2_sensitivity
+[PASS] 43 fidelity table has class column
+[PASS] 44 flat fidelity means recomputed
+[PASS] 45 mod fidelity means recomputed
+[PASS] 46 tv fidelity means recomputed
+[PASS] 47 flat model params recomputed
+[PASS] 48 flat r2 in (0,1]
+[PASS] 49 mod model params recomputed
+[PASS] 50 mod r2 in (0,1]
+[PASS] 51 tv model params recomputed
+[PASS] 52 tv r2 in (0,1]
+[PASS] 53 flat/potential effective recomputed
+[PASS] 54 flat/potential CI ordered
+[PASS] 55 flat/potential beyond_data flag
+[PASS] 56 flat/recognition effective recomputed
+[PASS] 57 flat/recognition CI ordered
+[PASS] 58 flat/recognition beyond_data flag
+[PASS] 59 flat/reliable effective recomputed
+[PASS] 60 flat/reliable CI ordered
+[PASS] 61 flat/reliable beyond_data flag
+[PASS] 62 mod/potential effective recomputed
+[PASS] 63 mod/potential CI ordered
+[PASS] 64 mod/potential beyond_data flag
+[PASS] 65 mod/recognition effective recomputed
+[PASS] 66 mod/recognition CI ordered
+[PASS] 67 mod/recognition beyond_data flag
+[PASS] 68 mod/reliable effective recomputed
+[PASS] 69 mod/reliable CI ordered
+[PASS] 70 mod/reliable beyond_data flag
+[PASS] 71 tv/potential effective recomputed
+[PASS] 72 tv/potential CI ordered
+[PASS] 73 tv/potential beyond_data flag
+[PASS] 74 tv/recognition effective recomputed
+[PASS] 75 tv/recognition CI ordered
+[PASS] 76 tv/recognition beyond_data flag
+[PASS] 77 tv/reliable effective recomputed
+[PASS] 78 tv/reliable CI ordered
+[PASS] 79 tv/reliable beyond_data flag
+[PASS] 80 flat potential range > reliable range
+[PASS] 81 mod potential range > reliable range
+[PASS] 82 tv potential range > reliable range
+[PASS] 83 flat reduction sensitivity monotone
+[PASS] 84 flat threshold sensitivity monotone
+[PASS] 85 mod reduction sensitivity monotone
+[PASS] 86 mod threshold sensitivity monotone
+[PASS] 87 tv reduction sensitivity monotone
+[PASS] 88 tv threshold sensitivity monotone
+[PASS] 89 flat fit deterministic
+[PASS] 90 mod fit deterministic
+[PASS] 91 tv fit deterministic
+[PASS] 92 no credential patterns in text files
+[PASS] 93 no personal/school identifiers in code
+----------------------------------------
+93 passed, 0 failed
+=== Q3 verification ===
+[PASS] 01 overall table exists
+[PASS] 02 factor table exists
+[PASS] 03 combo table exists
+[PASS] 04 effects table exists
+[PASS] 05 fit table exists
+[PASS] 06 latency_models table exists
+[PASS] 07 predictions table exists
+[PASS] 08 Q3 raw data exists
+[PASS] 09 fig_q3_response_rates.png exists
+[PASS] 10 fig_q3_response_rates.pdf exists
+[PASS] 11 fig_q3_combinations.png exists
+[PASS] 12 fig_q3_combinations.pdf exists
+[PASS] 13 fig_q3_latency.png exists
+[PASS] 14 fig_q3_latency.pdf exists
+[PASS] 15 fig_q3_effects.png exists
+[PASS] 16 fig_q3_effects.pdf exists
+[PASS] 17 row count matches config
+[PASS] 18 experiment count matches config
+[PASS] 19 every experiment has call + control
+[PASS] 20 call and control balanced
+[PASS] 21 eight combinations are present
+[PASS] 22 call types exactly as configured
+[PASS] 23 overall table has 8 rows
+[PASS] 24 overall recomputed: response/call
+[PASS] 25 overall recomputed: head_up/call
+[PASS] 26 overall recomputed: vocal/call
+[PASS] 27 overall recomputed: approach/call
+[PASS] 28 overall recomputed: response/control
+[PASS] 29 overall recomputed: head_up/control
+[PASS] 30 overall recomputed: vocal/control
+[PASS] 31 overall recomputed: approach/control
+[PASS] 32 call response rate exceeds control
+[PASS] 33 overall rates within [0,1]
+[PASS] 34 overall CI ordering
+[PASS] 35 factor table has expected factors
+[PASS] 36 factor rates within [0,1]
+[PASS] 37 factor CI ordering
+[PASS] 38 factor rows recomputed (n / events)
+[PASS] 39 combination table has 16 rows
+[PASS] 40 combination cells recomputed
+[PASS] 41 combination probabilities sum to 1 (call)
+[PASS] 42 combination probabilities sum to 1 (control)
+[PASS] 43 chi2 statistic recomputed
+[PASS] 44 chi2 p-value recomputed
+[PASS] 45 chi2 dof recomputed
+[PASS] 46 permutation p-value recomputed (same seed)
+[PASS] 47 min expected count recomputed
+[PASS] 48 chi2 low-expected flag consistent
+[PASS] 49 combination CI ordering
+[PASS] 50 effects table has 168 rows
+[PASS] 51 effects term set matches design matrix
+[PASS] 52 effects target set complete
+[PASS] 53 response coefficients recomputed (IRLS)
+[PASS] 54 response standard errors recomputed
+[PASS] 55 odds ratio equals exp(coef)
+[PASS] 56 OR confidence interval ordering
+[PASS] 57 Wald p-values in [0,1]
+[PASS] 58 n_events in effects within [0,n]
+[PASS] 59 fit table has 12 rows
+[PASS] 60 all logistic fits converged
+[PASS] 61 fit n equals 278
+[PASS] 62 fit df equals 13
+[PASS] 63 response loglik recomputed
+[PASS] 64 null loglik recomputed
+[PASS] 65 AIC formula recomputed
+[PASS] 66 likelihood-ratio statistic recomputed
+[PASS] 67 McFadden pseudo-R2 recomputed
+[PASS] 68 LR p-values in [0,1]
+[PASS] 69 McFadden R2 in [0,1]
+[PASS] 70 fit event counts recomputed
+[PASS] 71 latency model table has 27 rows
+[PASS] 72 latency model covers three behaviours
+[PASS] 73 latency CI ordering
+[PASS] 74 smearing factors positive
+[PASS] 75 latency sample size recomputed: head_up
+[PASS] 76 latency sample size recomputed: vocal
+[PASS] 77 latency sample size recomputed: approach
+[PASS] 78 latency intensity medians non-negative
+[PASS] 79 prediction table has 144 rows
+[PASS] 80 representative grid complete (4x4x3x3)
+[PASS] 81 no duplicate prediction cells
+[PASS] 82 Npenguins equals configured median
+[PASS] 83 predicted probabilities within [0,1]
+[PASS] 84 status values valid
+[PASS] 85 predicted latency positive
+[PASS] 86 predicted CI ordering
+[PASS] 87 no-response rows have empty latency
+[PASS] 88 gate flag is boolean
+[PASS] 89 no observed response at mod/100m -> no_response
+[PASS] 90 control never approaches -> no_response
+[PASS] 91 marginal (ALL) probabilities recomputed
+[PASS] 92 marginal (ALL) latencies recomputed
+[PASS] 93 ALL rows cover every call type x distance x behaviour
+[PASS] 94 fig_q3_response_rates name lowercase_underscore
+[PASS] 95 fig_q3_response_rates.png dpi 300
+[PASS] 96 fig_q3_response_rates.pdf non-empty
+[PASS] 97 fig_q3_combinations name lowercase_underscore
+[PASS] 98 fig_q3_combinations.png dpi 300
+[PASS] 99 fig_q3_combinations.pdf non-empty
+[PASS] 100 fig_q3_latency name lowercase_underscore
+[PASS] 101 fig_q3_latency.png dpi 300
+[PASS] 102 fig_q3_latency.pdf non-empty
+[PASS] 103 fig_q3_effects name lowercase_underscore
+[PASS] 104 fig_q3_effects.png dpi 300
+[PASS] 105 fig_q3_effects.pdf non-empty
+[PASS] 106 config seed is 42
+[PASS] 107 config team id is 26305945
+[PASS] 108 q3 config section present
+[PASS] 109 latency bootstrap configured
+[PASS] 110 no secrets / foreign team numbers in code
+[PASS] 111 q3 module declares team number only
+[PASS] 112 no token patterns in Q3 tables
+[PASS] 113 all table stems lowercase_underscore
+----------------------------------------
+113 passed, 0 failed
+=== Q4 verification ===
+[PASS] 001 config seed is 42
+[PASS] 002 team id is 26305945
+[PASS] 003 q4 recognition threshold matches q2
+[PASS] 004 index weights sum to 1 (baseline)
+[PASS] 005 index weights sum to 1 (baseline)
+[PASS] 006 index weights sum to 1 (signal_heavy)
+[PASS] 007 index weights sum to 1 (behaviour_heavy)
+[PASS] 008 min_index in (0, 1)
+[PASS] 009 all combo components in [0, 1]
+[PASS] 010 all context components in [0, 1]
+[PASS] 011 playback group count matches Q3 expectation
+[PASS] 012 typical group size is a positive integer
+[PASS] 013 all figure stems lowercase_underscore
+[PASS] 014 all table stems lowercase_underscore
+[PASS] 015 fig_q4_index.png exists and non-empty
+[PASS] 016 fig_q4_index.pdf exists and non-empty
+[PASS] 017 fig_q4_index.png dpi == 300
+[PASS] 018 fig_q4_index.pdf has fixed CreationDate
+[PASS] 019 fig_q4_effective_radius.png exists and non-empty
+[PASS] 020 fig_q4_effective_radius.pdf exists and non-empty
+[PASS] 021 fig_q4_effective_radius.png dpi == 300
+[PASS] 022 fig_q4_effective_radius.pdf has fixed CreationDate
+[PASS] 023 fig_q4_expected_responders.png exists and non-empty
+[PASS] 024 fig_q4_expected_responders.pdf exists and non-empty
+[PASS] 025 fig_q4_expected_responders.png dpi == 300
+[PASS] 026 fig_q4_expected_responders.pdf has fixed CreationDate
+[PASS] 027 fig_q4_sensitivity.png exists and non-empty
+[PASS] 028 fig_q4_sensitivity.pdf exists and non-empty
+[PASS] 029 fig_q4_sensitivity.png dpi == 300
+[PASS] 030 fig_q4_sensitivity.pdf has fixed CreationDate
+[PASS] 031 no NaN in any Q4 table
+[PASS] 032 no token patterns in Q4 script
+[PASS] 033 no token patterns in Q4 tables
+[PASS] 034 only team id 26305945 in Q4 script
+[PASS] 035 ACE radius never exceeds recognition radius
+[PASS] 036 radius CI brackets point estimate
+[PASS] 037 Q2 bootstrap CI brackets recognition radius
+[PASS] 038 flat: radius non-increasing with fidelity loss
+[PASS] 039 flat: radius non-decreasing with response share
+[PASS] 040 mod: radius non-increasing with fidelity loss
+[PASS] 041 mod: radius non-decreasing with response share
+[PASS] 042 tv: radius non-increasing with fidelity loss
+[PASS] 043 tv: radius non-decreasing with response share
+[PASS] 044 raised recognition threshold never increases radius
+[PASS] 045 all weight schemes present in sensitivity table
+[PASS] 046 noise scenarios cover 5%-20% fidelity loss
+[PASS] 047 diagnostics flag low expected combo counts
+[PASS] 048 required sample size exceeds observed cells
+[PASS] 049 weights: row count
+[PASS] 050 weights: columns
+[PASS] 051 weights: all keys matched
+[PASS] 052 weights: column weight
+[PASS] 053 weights: column functional_form
+[PASS] 054 weights: column ecological_interpretation
+[PASS] 055 components: row count
+[PASS] 056 components: columns
+[PASS] 057 components: all keys matched
+[PASS] 058 components: column fidelity
+[PASS] 059 components: column signal_component
+[PASS] 060 components: column combo_component
+[PASS] 061 components: column context_component
+[PASS] 062 components: column group_component
+[PASS] 063 components: column ace_index
+[PASS] 064 components: column recognisable
+[PASS] 065 components: column response_probability
+[PASS] 066 components: column expected_responders
+[PASS] 067 radius: row count
+[PASS] 068 radius: columns
+[PASS] 069 radius: all keys matched
+[PASS] 070 radius: column n_trials
+[PASS] 071 radius: column n_penguins
+[PASS] 072 radius: column p_individual
+[PASS] 073 radius: column min_index
+[PASS] 074 radius: column index_radius_m
+[PASS] 075 radius: column recognition_radius_m
+[PASS] 076 radius: column recognition_ci_low_m
+[PASS] 077 radius: column recognition_ci_high_m
+[PASS] 078 radius: column effective_radius_m
+[PASS] 079 radius: column radius_ci_low_m
+[PASS] 080 radius: column radius_ci_high_m
+[PASS] 081 radius: column beyond_data
+[PASS] 082 radius: column index_unreachable
+[PASS] 083 responders: row count
+[PASS] 084 responders: columns
+[PASS] 085 responders: all keys matched
+[PASS] 086 responders: column n_penguins
+[PASS] 087 responders: column p_individual
+[PASS] 088 responders: column signal_component
+[PASS] 089 responders: column ace_index
+[PASS] 090 responders: column recognisable
+[PASS] 091 responders: column response_probability
+[PASS] 092 responders: column expected_responders
+[PASS] 093 scenarios: row count
+[PASS] 094 scenarios: columns
+[PASS] 095 scenarios: all keys matched
+[PASS] 096 scenarios: column index_radius_m
+[PASS] 097 scenarios: column recognition_radius_m
+[PASS] 098 scenarios: column effective_radius_m
+[PASS] 099 scenarios: column radius_change_pct
+[PASS] 100 scenarios: column ace_at_reference_m
+[PASS] 101 scenarios: column response_probability_at_reference_m
+[PASS] 102 scenarios: column expected_responders_at_reference_m
+[PASS] 103 scenarios: column response_probability_change_pct
+[PASS] 104 scenarios: column beyond_data
+[PASS] 105 scenarios: column index_unreachable
+[PASS] 106 sensitivity: row count
+[PASS] 107 sensitivity: columns
+[PASS] 108 sensitivity: all keys matched
+[PASS] 109 sensitivity: column n_penguins
+[PASS] 110 sensitivity: column p_individual
+[PASS] 111 sensitivity: column group_component
+[PASS] 112 sensitivity: column effective_radius_m
+[PASS] 113 sensitivity: column ace_at_reference_m
+[PASS] 114 sensitivity: column response_probability_at_reference_m
+[PASS] 115 sensitivity: column expected_responders_at_reference_m
+[PASS] 116 sensitivity: column beyond_data
+[PASS] 117 sensitivity: column index_unreachable
+[PASS] 118 diagnostics: row count
+[PASS] 119 diagnostics: columns
+[PASS] 120 diagnostics: all keys matched
+[PASS] 121 diagnostics: column n_trials
+[PASS] 122 diagnostics: column n_events
+[PASS] 123 diagnostics: column response_rate
+[PASS] 124 diagnostics: column smoothed_response_rate
+[PASS] 125 diagnostics: column wilson_ci_half_width
+[PASS] 126 diagnostics: column target_ci_half_width
+[PASS] 127 diagnostics: column required_n_for_target
+[PASS] 128 diagnostics: column min_expected_combo_count
+[PASS] 129 diagnostics: column combo_low_expected_warning
+[PASS] 130 diagnostics: column min_observed_distance_m
+[PASS] 131 diagnostics: column max_observed_distance_m
+[PASS] 132 diagnostics: column n_distance_points
+[PASS] 133 diagnostics: column q2_max_distance_m
+[PASS] 134 diagnostics: column q2_beyond_data_classes
+----------------------------------------
+134 passed, 0 failed

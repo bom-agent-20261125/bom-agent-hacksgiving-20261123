@@ -1,0 +1,55 @@
+% =====================================================================
+%  sections/sensitivity.tex — Sensitivity analysis & model evaluation
+%  Numbers filled from the verify suites (378 assertions) and the
+%  sensitivity tables. Polish wording as needed.
+% =====================================================================
+\section{Sensitivity Analysis and Model Evaluation}
+
+\subsection{Cross-problem sensitivity summary}
+
+Three robustness results hold across the pipeline. (i) In Problem~2, tv leads the effective range at every threshold up
+to 0.6 (828/302/183\,m at $\tau=0.30$; 104/93/60\,m at $\tau=0.60$)
+and ranges shrink smoothly with the threshold, while at strict
+thresholds $\tau\ge0.7$ mod overtakes tv (56.9 vs 43.4\,m at
+$\tau=0.70$; \texttt{tables/tab\_q2\_sensitivity.csv}). (ii) In Problem~3, the
+elevation of response odds by natural calls is significant for every
+call type and every primary behaviour except flat-call approach, and
+the combination-distribution contrast survives the permutation test
+at its floor ($p=10^{-4}$). (iii) In Problem~4, the radius ranking
+tv $>$ mod $>$ flat persists under individual-response propensities
+from 0.1 to 0.9, group sizes from 3 to 23, and all three weight
+schemes; flat is the only type whose radius becomes unreachable
+under one alternative scheme.
+
+\subsection{Reproducibility and verification}
+
+Every quantitative claim is produced by the repository code and
+checked by four independent assertion suites: Q1 38, Q2 93, Q3 113
+and Q4 134 assertions --- 378 in total, all passing. The suites
+recompute the headline numbers (accuracies, ranges with CIs, rates,
+ORs, index values) from the raw data and compare them against the
+published CSVs; figures are exported with a fixed PDF creation date
+so regeneration is deterministic, and the whole workspace is hashed
+(\texttt{MANIFEST.sha256}). Re-running the full pipeline on the
+verified environment (Python 3.12, scikit-learn 1.9.0, pandas 3.0.5,
+scipy 1.18.0) reproduces every CSV byte-for-byte.
+
+\subsection{Strengths and weaknesses}
+
+\textbf{Strengths:} the four models form one auditable chain ---
+every downstream number traces to a upstream CSV; uncertainty is
+propagated (bootstrap CIs for ranges, Wilson CIs for rates, Wald CIs
+for odds ratios); the effectiveness index has ecologically
+interpretable weights and is stress-tested against alternative
+schemes; and recognition-threshold tiers keep the problem's own
+reliability language.
+
+\par\textbf{Weaknesses:} the tv potential-recognition range (828\,m)
+and the mod range (302\,m) are extrapolations beyond the 256\,m
+measured span and should be treated as order-of-magnitude estimates;
+individual context$\times$call-type playback cells (9--25 trials) are
+below the $\approx$97 trials needed for 0.1-wide confidence
+intervals, so context-specific rates carry wide uncertainty; the
+approach behaviour is rare (23 events), making its model the least
+constrained; and the tv degradation fit has the lowest $R^2$ (0.52),
+reflecting a slower but more variable decay.

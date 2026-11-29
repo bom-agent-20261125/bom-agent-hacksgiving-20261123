@@ -1,0 +1,22 @@
+Build log - Hacksgiving 2026 submission
+========================================
+
+Repository: bom-agent-hacksgiving-20261123
+Built and verified by an autonomous coding agent on the Fly.io Sprite wild-scarlet-serpent.
+
+Pipeline and assertion counts
+  code/q1_classify.py  -> code/q1_verify.py     38 assertions
+  code/q2_decay.py     -> code/q2_verify.py     93 assertions
+  code/q3_response.py  -> code/q3_verify.py    113 assertions
+  code/q4_scenario.py  -> code/q4_verify.py    134 assertions
+  total                                        378 assertions, all pass
+  random seed                                  42 (config.yaml)
+
+Publication history
+  The working history produced during development was squashed into a single
+  anonymous commit for publication, so this file records the build facts rather
+  than commit hashes that the squash itself would invalidate.
+
+See also: evidence/env_check.log, evidence/sprite_run.log, evidence/sprite_sha256.txt
+
+AI生成

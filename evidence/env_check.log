@@ -1,0 +1,15 @@
+=== environment / layout check ===
+[INFO] python executable  -- /.sprite/languages/python/pyenv/versions/3.13.17/bin/python3
+[INFO] python version  -- 3.13.17
+[INFO] working directory  -- /home/sprite/app
+[INFO] this script  -- /home/sprite/app/code/env_check.py
+[PASS] project root (config.yaml)  -- /home/sprite/app
+[PASS] required project files  -- 13 present
+[PASS] package numpy  -- 2.5.5
+[PASS] package pandas  -- 3.1.1
+[PASS] package scipy  -- 1.18.1
+[PASS] package scikit-learn  -- 1.9.1
+[PASS] package matplotlib  -- 3.11.2
+[PASS] package PyYAML  -- 6.0.4
+----------------------------------------
+layout OK

@@ -1,0 +1,356 @@
+# ============================================================
+# APMCM 2026 Problem C - all knobs live here, no magic numbers
+# in code. Team identity uses the team number only.
+# ============================================================
+team:
+  id: 26305945
+
+seed: 42
+
+paths:
+  data_dir: data
+  figures_dir: figures
+  tables_dir: tables
+  q1_data: data/Data01_AfricanPenguins_seasurface_calls_acoustics.csv
+  q2_data_dir: data
+
+plot:
+  dpi: 300
+  formats: [png, pdf]
+  figsize: [8, 6]
+  cmap: Blues
+  # Fixed PDF /CreationDate so every regeneration is byte-for-byte identical.
+  pdf_creation_date: "2026-01-01T00:00:00Z"
+
+q1:
+  features: [F01, F02, Fpeak, Q25, Q50, Q75, Duration, PulseRate]
+  label: CallType
+  classes: [flat, mod, tv]
+  na_values: ["NA", ""]
+  test_size: 0.3
+  imputation:
+    strategy: median
+    add_indicator: true          # keep the "is missing" bit: flat lacks F02/PulseRate
+  scale: true                    # SVM needs it; harmless for trees
+  random_forest:
+    n_estimators: 300
+    max_depth: null
+    min_samples_leaf: 1
+    class_weight: balanced
+    n_jobs: -1
+  svm:
+    C: 10.0
+    gamma: scale
+    kernel: rbf
+    class_weight: balanced
+  nonparametric:
+    alpha: 0.05
+    correction: bonferroni
+    tests: [kruskal, mannwhitney]
+  outputs:
+    cm_figure: fig_q1_cm
+    metrics_table: tab_q1_metrics.csv
+    importance_table: tab_q1_feature_importance.csv
+    nonparam_table: tab_q1_nonparametric.csv
+    descriptive_table: tab_q1_descriptive.csv
+
+# ============================================================
+# Q2 - signal propagation degradation / effective range
+# ============================================================
+q2:
+  classes: [flat, mod, tv]
+  class_labels: {flat: flat, mod: modulated, tv: two_voice}
+  metrics: [spectrogram, amplitude_spectrum, envelope]
+  metric_labels:
+    spectrogram: spectrogram
+    amplitude_spectrum: amplitude_spectrum
+    envelope: envelope
+  # 9 source files: class -> metric -> relative path
+  data_files:
+    flat:
+      spectrogram: data/Data03_correlation1m_flat_call_spectrogram.csv
+      amplitude_spectrum: data/Data06_correlation1m_flat_call_amplitude_spectrum.csv
+      envelope: data/Data09_correlation1m_flat_call_envelope.csv
+    mod:
+      spectrogram: data/Data04_correlation1m_modulated_call_spectrogram.csv
+      amplitude_spectrum: data/Data07_correlation1m_modulated_call_amplitude_spectrum.csv
+      envelope: data/Data10_correlation1m_modulated_call_envelope.csv
+    tv:
+      spectrogram: data/Data05_correlation1m_twovoice_call_spectrogram.csv
+      amplitude_spectrum: data/Data08_correlation1m_twovoice_call_amplitude_spectrum.csv
+      envelope: data/Data11_correlation1m_twovoice_call_envelope.csv
+  distances_m: [4, 8, 16, 32, 64, 128, 256]
+  reference_distance_m: 1       # correlations are with the 1 m reference call
+  n_trials_expected: 300
+
+  # acoustic fidelity = weighted fusion of three correlations per trial/distance
+  fidelity:
+    weights: {spectrogram: 0.4, amplitude_spectrum: 0.4, envelope: 0.2}
+    method: weighted_mean        # weights renormalised over available metrics
+    min_available: 1             # need at least this many metrics to fuse
+
+  # degradation model: F(d) = asymptote + (1-asymptote) * exp(-k * (d/scale)^shape)
+  degradation:
+    model: stretched_exponential
+    asymptote_bounds: [0.0, 0.6]  # long-distance floor, optimised per class
+    rate_bounds: [0.0001, 5.0]
+    shape_bounds: [0.2, 2.0]
+    scale_m: 100                  # d normaliser so k is interpretable
+    initial_guess: [0.20, 1.00, 1.00]   # asymptote, rate, shape
+    n_grid: 400                   # dense grid for plotting fitted curves
+    maxfev: 20000
+    x_padding_m: 8                # extra metres to extend curves past last distance
+    min_points: 50                # minimum finite points required to fit
+
+  # plotting-only constants (kept here so code has no magic numbers)
+  plot_fig_scale: [10, 6]
+  plot_fig_wide: [15, 6]
+  bar_group_width: 0.8
+  bar_colors: ["#4c72b0", "#dd8452"]
+  capsize: 4
+  sens_marker_size: 4
+  sens_line_width: 1.5
+  sens_reduction_criterion: reliable   # single criterion plotted in reduction panel
+  style:
+    n_bins_ci: 1                  # +/- 1 sd band for trial spread
+    marker_size: 26
+    line_width: 2.0
+    band_alpha: 0.18
+    text_offset: 0.012
+    threshold_linestyles: {potential: ":", recognition: "--", reliable: "-."}
+
+  # tiered recognition thresholds (correlation with 1 m reference)
+  thresholds:
+    potential: 0.30              # minimum similarity for potential recognition
+    recognition: 0.50            # recognition
+    reliable: 0.70               # more stringent reliable recognition
+  primary_criteria: [potential, reliable]   # the two criteria Q2 asks to focus on
+
+  # uncertainty via trial-level bootstrap
+  bootstrap:
+    n: 500
+    ci: 0.95                     # 95% percentile interval
+    seed: 42
+
+  # sensitivity: threshold grid + uniform fidelity reduction
+  sensitivity:
+    threshold_grid: [0.30, 0.40, 0.50, 0.60, 0.70, 0.80]
+    reduction_grid: [0.00, 0.05, 0.10, 0.15, 0.20]
+
+  outputs:
+    fidelity_figure: fig_q2_fidelity
+    degradation_figure: fig_q2_degradation
+    effective_figure: fig_q2_effective_range
+    sensitivity_figure: fig_q2_sensitivity
+    fidelity_table: tab_q2_fidelity.csv
+    model_table: tab_q2_models.csv
+    effective_table: tab_q2_effective_range.csv
+    sensitivity_table: tab_q2_sensitivity.csv
+
+# ============================================================
+# Q3 - behavioural responses in marine playback experiments
+# ============================================================
+q3:
+  data: data/Data02_AfricanPenguins_playbacks_data.csv
+  n_rows_expected: 278
+  n_experiments_expected: 139
+  control_label: control
+  type_call: call
+  type_control: control
+  classes: [control, flat, mod, tv]
+  call_types: [flat, mod, tv]
+  contexts: [commuting, searching, after]
+  columns:
+    response: ResponseYesNo
+    context: Context
+    call_type: CallType
+    type: Type
+    distance: Distance
+    group_size: Npenguins
+    track: PlaybackTrack
+    experiment: expID
+  behaviors:
+    head_up:  {flag: HeadsUpYesNo,  latency: HeadsUpLatency,  intensity: HeadsUpDuration}
+    vocal:    {flag: VocalYesNo,    latency: VocalLatency,    intensity: VocalNcalls}
+    approach: {flag: ApproachYesNo, latency: ApproachLatency, intensity: ApproachDuration}
+  combo_order: [none, H, V, A, HV, HA, VA, HVA]
+  combo_labels:
+    none: no_response
+    H: head_up_only
+    V: vocal_only
+    A: approach_only
+    HV: head_up_vocal
+    HA: head_up_approach
+    VA: vocal_approach
+    HVA: all_three
+  factor_bins:
+    distance_edges_m: [0, 50, 100, 150, 250]
+    distance_labels: ["<=50", "51-100", "101-150", ">150"]
+    group_size_split: median
+
+  stats:
+    alpha: 0.05
+    ci: 0.95
+    wilson_z: 1.959963984540054
+    permutation_n: 10000
+    chi2_min_expected: 5
+
+  model:
+    framework: ridge_logistic_irls
+    C: 1.0                        # ridge penalty lambda = 1/C
+    max_iter: 200
+    tolerance: 1.0e-8
+    distance_transform: log
+    group_size_scale: 10.0
+    interaction: context_x_calltype
+    baseline: control
+    probability_gate: 0.5
+
+  latency:
+    link: log
+    smearing: true
+    intensity_transform: log1p
+    epsilon_s: 0.5                # time resolution: latency 0 is treated as 0.5 s
+    ridge: 0.5                    # ridge on log-linear latency coefficients
+    min_obs: 10
+    bootstrap_n: 800
+    no_response_label: no_response
+
+  representative:
+    distances_m: [50, 100, 150]
+    group_size: median
+    contexts: [commuting, searching, after]
+    marginal_context: ALL
+
+  plots:
+    fig_wide: [13, 6]
+    fig_tall: [11, 8]
+    bar_width: 0.35
+    capsize: 3
+    colors:
+      control: "#8c8c8c"
+      flat: "#4c72b0"
+      mod: "#dd8452"
+      tv: "#55a868"
+    alpha: 0.9
+    marker_size: 30
+
+  outputs:
+    overall_table: tab_q3_overall.csv
+    factor_table: tab_q3_by_factor.csv
+    combo_table: tab_q3_combinations.csv
+    effects_table: tab_q3_model_effects.csv
+    fit_table: tab_q3_model_fit.csv
+    latency_model_table: tab_q3_latency_models.csv
+    prediction_table: tab_q3_latency_predictions.csv
+    rates_figure: fig_q3_response_rates
+    combo_figure: fig_q3_combinations
+    latency_figure: fig_q3_latency
+    effects_figure: fig_q3_effects
+
+# ============================================================
+# Q4 - acoustic communication effectiveness index + conservation scenarios
+# ============================================================
+q4:
+  inputs:
+    q2_models_table: tab_q2_models.csv
+    q2_effective_table: tab_q2_effective_range.csv
+    q3_overall_table: tab_q3_overall.csv
+    q3_combinations_table: tab_q3_combinations.csv
+    playback_data: data/Data02_AfricanPenguins_playbacks_data.csv
+  classes: [flat, mod, tv]
+  contexts: [commuting, searching, after]
+  marginal_context: ALL
+
+  # Signal component. Normalisation bounds come from q2.thresholds so the
+  # index is anchored to the same tiered recognition scheme.
+  signal:
+    recognition_threshold: 0.50      # baseline, must equal q2.thresholds.recognition
+    # Dense grid from 1 m to the Q2 maximum distance; Q2 measured distances
+    # and the Q3 representative distances are merged in by the code.
+    distance_grid_step_m: 4
+
+  index:
+    form: weighted_geometric_mean     # ACE = prod(component ** weight)
+    min_index: 0.60                  # ACE >= this defines the effective radius
+    weights: {signal: 0.40, combination: 0.25, context: 0.20, group: 0.15}
+    weight_alternatives:
+      signal_heavy:    {signal: 0.60, combination: 0.20, context: 0.10, group: 0.10}
+      behaviour_heavy: {signal: 0.25, combination: 0.35, context: 0.30, group: 0.10}
+    component_interpretation:
+      signal: "recognisability of the propagated call (fidelity between potential and reliable recognition)"
+      combination: "probability mass on multi-behaviour response combinations (stronger recruitment)"
+      context: "behavioural state of the group while foraging (observed context-specific response rate)"
+      group: "chance that at least one penguin in the observed group responds"
+    combo_behavior_count: {none: 0, H: 1, V: 1, A: 1, HV: 2, HA: 2, VA: 2, HVA: 3}
+    combo_order: [none, H, V, A, HV, HA, VA, HVA]
+    combo_letters: {head_up: H, vocal: V, approach: A}
+    context_prior_strength: 2.0      # Beta smoothing of context x call-type rates
+
+  group:
+    deduplicate_by_experiment: true
+    experiment_column: expID
+    group_size_column: Npenguins
+    typical_quantile: 0.50
+    size_quantiles: [0.25, 0.50, 0.75, 0.90]
+    individual_response_prob: 0.50  # baseline p: share of observed penguins responding
+    probability_grid: [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
+
+  scenarios:
+    recognition_thresholds: [0.50, 0.60, 0.70]
+    fidelity_reductions: [0.00, 0.05, 0.10, 0.15, 0.20]
+    baseline_threshold: 0.50
+    baseline_reduction: 0.00
+  representative_distances_m: [50, 100, 150]
+  reference_distance_m: 50           # distance used for scenario / sensitivity summaries
+
+  sample_limits:
+    target_ci_half_width: 0.10
+    wilson_z: 1.959963984540054
+    variance_floor: 0.25             # conservative p(1-p) upper bound
+
+  plots:
+    fig_wide: [13, 6]
+    fig_tall: [11, 8]
+    bar_width: 0.35
+    alpha: 0.9
+    line_width: 2.0
+    marker_size: 26
+    capsize: 3
+    colors:
+      flat: "#4c72b0"
+      mod: "#dd8452"
+      tv: "#55a868"
+
+  outputs:
+    index_figure: fig_q4_index
+    radius_figure: fig_q4_effective_radius
+    responders_figure: fig_q4_expected_responders
+    sensitivity_figure: fig_q4_sensitivity
+    weights_table: tab_q4_index_weights.csv
+    components_table: tab_q4_index_components.csv
+    radius_table: tab_q4_effective_radius.csv
+    responders_table: tab_q4_expected_responders.csv
+    scenarios_table: tab_q4_scenarios.csv
+    sensitivity_table: tab_q4_sensitivity.csv
+    diagnostics_table: tab_q4_sample_diagnostics.csv
+
+# ============================================================
+# Deliverable bundle (README section 10): one self-contained,
+# byte-reproducible zip. Names, paths and filters all live here.
+# The zip entry timestamp reuses plot.pdf_creation_date so a
+# rebuild produces identical bytes on any platform.
+# ============================================================
+deliverable:
+  dist_dir: dist
+  archive_prefix: apmcm_c
+  archive_suffix: full
+  delivery_date: "20261126"
+  manifest_name: MANIFEST.sha256
+  checksum_name: SHA256SUMS.txt
+  compression: deflate
+  compression_level: 9
+  read_chunk_bytes: 1048576
+  exclude_dirs: [.git, .workbuddy, __pycache__, .ipynb_checkpoints, dist]
+  exclude_suffixes: [.pyc, .pyo, .zip, .mp4, .wav]
+  exclude_names: [.DS_Store, .env, SHA256SUMS.txt, MANIFEST.sha256]

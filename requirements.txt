@@ -1,0 +1,10 @@
+# APMCM 2026 Problem C - runtime dependencies for Q1
+# Verified bounds (see README section 4 for the exact version matrix):
+#   Python 3.12 and 3.13 both reproduce the Q1 numbers bit-for-bit.
+# CI pins the exact 3.13 stack in .github/workflows/q1_verify.yml.
+numpy>=2.0,<3
+pandas>=2.2,<4
+scipy>=1.13,<2
+scikit-learn>=1.6,<2
+matplotlib>=3.8,<4
+PyYAML>=6,<7

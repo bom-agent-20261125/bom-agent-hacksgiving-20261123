@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+
+# secrets and local-only helpers (never commit credentials)
+.env
+.env.*
+secrets*
+*_push.py
+
+# WorkBuddy session data (work log, memory, local SSH host-key trust file)
+.workbuddy/
+
+# large problem attachments: keep locally, not in git
+*.mp4
+*.wav
+*.zip
+# The reproducible deliverable bundle in dist/ is intentionally tracked.
+!dist/*.zip
+# A root-level copy is tracked too, so the archive is visible on the
+# repository landing page without opening dist/. Only the deliverable
+# naming prefix is unignored, never problem attachments.
+!/apmcm_c_*.zip
+
+# LaTeX build artifacts (paper is compiled on Overleaf / locally, PDF not tracked)
+tex/*.aux
+tex/*.log
+tex/*.pdf
+tex/*.toc
+tex/*.out
+tex/*.synctex.gz
+tex/main.bak

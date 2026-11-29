@@ -1,0 +1,9 @@
+# Everything is stored byte-for-byte, with no text conversion, so remote blobs
+# stay identical to the local working-tree bytes on every platform.
+* -text
+
+# Exception: result tables are stored with LF line endings. The checksums in
+# evidence/sprite_sha256.txt were produced on the Linux Sprite, so fixing eol
+# makes them verifiable after a fresh clone on any platform. This rule must
+# come after "* -text" because the later line wins.
+tables/*.csv text eol=lf

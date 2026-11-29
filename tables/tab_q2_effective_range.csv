@@ -1,0 +1,10 @@
+﻿class,criterion,threshold,effective_m,ci_low,ci_high,beyond_data,bootstrap_n
+flat,potential,0.3,183.462,179.824,187.213,False,500
+flat,recognition,0.5,89.414,87.821,91.189,False,500
+flat,reliable,0.7,37.653,36.046,39.384,False,500
+mod,potential,0.3,301.777,291.083,313.247,True,500
+mod,recognition,0.5,141.473,138.158,145.037,False,500
+mod,reliable,0.7,56.853,54.921,59.076,False,500
+tv,potential,0.3,828.246,733.667,946.145,True,500
+tv,recognition,0.5,217.219,206.417,230.419,False,500
+tv,reliable,0.7,43.395,41.311,45.356,False,500

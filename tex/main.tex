@@ -1,0 +1,138 @@
+% !Mode:: "TeX:UTF-8"
+% =====================================================================
+%  APMCM 2026 Problem C — main document (section-file layout)
+%  Team 26305945
+%  Compile: XeLaTeX (recommended) or PDFLaTeX. Root file: this main.tex
+%  Compliance: page 1 = summary, page 2 = contents, body <= 25 pages,
+%              appendix unlimited, header auto = Team # + Page x of y
+% =====================================================================
+\documentclass{apmcmthesis}
+
+\usepackage{url}
+
+% ---------------------------------------------------------------------
+% Overleaf compatibility: the class asks for "Times New Roman" via
+% fontspec, which is NOT shipped with TeX Live / Overleaf. TeX Gyre
+% Termes is the metric-compatible free replacement available there.
+% Locally (MiKTeX / Windows) Times New Roman is present, so we try
+% Termes first and fall back to Times New Roman — the paper compiles
+% unchanged on the Overleaf free plan with XeLaTeX and locally.
+% ---------------------------------------------------------------------
+\usepackage{ifxetex}
+\ifxetex
+  \IfFontExistsTF{TeX Gyre Termes}%
+    {\setmainfont{TeX Gyre Termes}}%
+    {\setmainfont{Times New Roman}}
+\fi
+
+% figures/ and code/ live at the project root (same level as this file)
+\graphicspath{{figures/}{../figures/}}
+
+% ---------------------------------------------------------------------
+% Identity — VERIFY the registration number in the Saikr system
+% (format apmcm26XXXXXX); fix this one line if it differs.
+% ---------------------------------------------------------------------
+\tihao{C}
+\baominghao{apmcm26305945}
+
+\begin{document}
+
+% ===== PAGE 1: SUMMARY SHEET ==========================
+\pagestyle{frontmatterstyle}
+\input{summary}
+
+% ===== PAGE 2: CONTENTS ===============================
+\newpage
+\tableofcontents
+
+% ===== BODY (counted pages, <= 25) ====================
+\newpage
+\pagestyle{mainmatterstyle}
+\setcounter{page}{1}
+
+\input{sections/intro}
+\input{sections/assumptions}
+\input{sections/symbols}
+\input{sections/model}
+\input{sections/sensitivity}
+\input{sections/conclusion}
+
+% ===== REFERENCES =====================================
+% Real references verified 2026-11-27; formats follow the official
+% spec ([J] journal, [M] book with pages, [EB/OL] online with URL and
+% access date). Cite in text as [n] via \cite{key}.
+\begin{thebibliography}{17}
+
+\bibitem{data2026} 2026 Asia and Pacific Mathematical Contest in
+Modeling, Problem C: Acoustic Communication and Playback Responses of
+African Penguins at Sea, \url{https://www.apmcm.org}, accessed 2026,
+November, 27.
+
+\bibitem{favaro2014} Favaro L, Ozella L, Pessani D. The vocal
+repertoire of the African penguin (\emph{Spheniscus demersus}):
+structure and function of calls[J]. PLOS ONE, 2014, 9(7): e103460.
+
+\bibitem{favaro2015} Favaro L, Gamba M, Alfieri C, et al. Vocal
+individuality cues in the African penguin (\emph{Spheniscus
+demersus}): a source-filter theory approach[J]. Scientific Reports,
+2015, 5: 17255.
+
+\bibitem{aubin2000} Aubin T, Jouventin P, Hildebrand C. Penguins use
+the two-voice system to recognize each other[J]. Proceedings of the
+Royal Society B: Biological Sciences, 2000, 267: 1081--1087.
+
+\bibitem{morton1975} Morton E S. Ecological sources of selection on
+avian sounds[J]. The American Naturalist, 1975, 109: 17--34.
+
+\bibitem{ey2009} Ey E, Fischer J. The ``acoustic adaptation
+hypothesis'' --- a review of the evidence from birds, anurans and
+mammals[J]. Bioacoustics, 2009, 19: 21--48.
+
+\bibitem{jouventin2002} Jouventin P, Aubin T. Acoustic systems are
+adapted to breeding ecologies: individual recognition in nesting
+penguins[J]. Animal Behaviour, 2002, 64: 747--757.
+
+\bibitem{terry2005} Terry A M R, Peake T M, McGregor P K. The role of
+vocal individuality in conservation[J]. Frontiers in Zoology, 2005,
+2: 10.
+
+\bibitem{breiman2001} Breiman L. Random forests[J]. Machine Learning,
+2001, 45(1): 5--32.
+
+\bibitem{cortes1995} Cortes C, Vapnik V. Support-vector networks[J].
+Machine Learning, 1995, 20(3): 273--297.
+
+\bibitem{kruskal1952} Kruskal W H, Wallis W A. Use of ranks in
+one-criterion variance analysis[J]. Journal of the American
+Statistical Association, 1952, 47(260): 583--621.
+
+\bibitem{mann1947} Mann H B, Whitney D R. On a test of whether one of
+two random variables is stochastically larger than the other[J]. The
+Annals of Mathematical Statistics, 1947, 18(1): 50--60.
+
+\bibitem{wilson1927} Wilson E B. Probable inference, the law of
+succession, and statistical inference[J]. Journal of the American
+Statistical Association, 1927, 22(158): 209--212.
+
+\bibitem{efron1979} Efron B. Bootstrap methods: another look at the
+jackknife[J]. The Annals of Statistics, 1979, 7(1): 1--26.
+
+\bibitem{duan1983} Duan N. Smearing estimate: a nonparametric
+retranformation method[J]. Journal of the American Statistical
+Association, 1983, 78(383): 605--610.
+
+\bibitem{sklearn2011} Pedregosa F, Varoquaux G, Gramfort A, et al.
+Scikit-learn: machine learning in Python[J]. Journal of Machine
+Learning Research, 2011, 12: 2825--2830.
+
+\bibitem{iucn2026} BirdLife International. \emph{Spheniscus demersus}
+(African penguin)[EB/OL]. The IUCN Red List of Threatened Species,
+\url{https://www.iucnredlist.org}, accessed 2026, November, 27.
+
+\end{thebibliography}
+
+% ===== APPENDIX (not counted) =========================
+\newpage
+\input{appendix}
+
+\end{document}

@@ -1,0 +1,13 @@
+scheme,component,weight,functional_form,ecological_interpretation
+baseline,signal,0.4,weighted_geometric_mean,recognisability of the propagated call (fidelity between potential and reliable recognition)
+baseline,combination,0.25,weighted_geometric_mean,probability mass on multi-behaviour response combinations (stronger recruitment)
+baseline,context,0.2,weighted_geometric_mean,behavioural state of the group while foraging (observed context-specific response rate)
+baseline,group,0.15,weighted_geometric_mean,chance that at least one penguin in the observed group responds
+signal_heavy,signal,0.6,weighted_geometric_mean,recognisability of the propagated call (fidelity between potential and reliable recognition)
+signal_heavy,combination,0.2,weighted_geometric_mean,probability mass on multi-behaviour response combinations (stronger recruitment)
+signal_heavy,context,0.1,weighted_geometric_mean,behavioural state of the group while foraging (observed context-specific response rate)
+signal_heavy,group,0.1,weighted_geometric_mean,chance that at least one penguin in the observed group responds
+behaviour_heavy,signal,0.25,weighted_geometric_mean,recognisability of the propagated call (fidelity between potential and reliable recognition)
+behaviour_heavy,combination,0.35,weighted_geometric_mean,probability mass on multi-behaviour response combinations (stronger recruitment)
+behaviour_heavy,context,0.3,weighted_geometric_mean,behavioural state of the group while foraging (observed context-specific response rate)
+behaviour_heavy,group,0.1,weighted_geometric_mean,chance that at least one penguin in the observed group responds
